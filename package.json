@@ -16,9 +16,7 @@
     "check": "npm run typecheck"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "^2.120.0",
-    "kokoro-js": "^1.2.1",
     "lucide-react": "^1.87.0",
     "mp4-muxer": "^5.2.2",
     "react": "^19.2.6",
