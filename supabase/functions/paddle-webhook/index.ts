@@ -1,5 +1,7 @@
-import { serve } from 'https://deno.land';
-import { createClient } from 'https://esm.sh';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const PRO_MONTHLY_CREDITS = 300;
+
 
 const PRO_MONTHLY_CREDITS = 300;
 
@@ -40,7 +42,7 @@ async function verifyPaddleSignature(
   return expectedHex === h1;
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
   }
