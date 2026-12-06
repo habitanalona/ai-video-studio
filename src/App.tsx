@@ -18,7 +18,7 @@ import {
   X,
   Crown,
 } from 'lucide-react';
-
+import { LegalModal, type LegalDocumentType } from './components/common/LegalModal';
 import { VideoStudio } from './components/studio/VideoStudio';
 import { UpgradeModal } from './components/subscription/UpgradeModal';
 import { NotificationContainer } from './components/common/Notification';
@@ -636,6 +636,22 @@ function App() {
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const [legalDoc, setLegalDoc] = useState<LegalDocumentType>(() => {
+    const param = new URLSearchParams(window.location.search).get('page');
+    return param === 'terms' || param === 'privacy' || param === 'refund' ? param : null;
+  });
+
+  function openLegalDoc(e: React.MouseEvent, doc: Exclude<LegalDocumentType, null>) {
+    e.preventDefault();
+    window.history.replaceState(null, '', `?page=${doc}`);
+    setLegalDoc(doc);
+  }
+
+  function closeLegalDoc() {
+    window.history.replaceState(null, '', window.location.pathname);
+    setLegalDoc(null);
+  }
+
   // Initialize global online/offline listeners and Supabase auth session
   useOfflineStatus();
   useAuth();
@@ -710,17 +726,44 @@ function App() {
         <main className="app-content">{renderCurrentView()}</main>
 
         <footer className="app-footer">
-          <span>AI Video Studio</span>
-          <span>Creative technology. Local-first processing.</span>
-        </footer>
-      </div>
+         <span>© 2026 AI Video Studio • Creative technology</span>
 
-      {/* Pro Upgrade & Account Sign-In Modal */}
-      <UpgradeModal />
+         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+           <a
+             href="?page=terms"
+             onClick={(e) => openLegalDoc(e, 'terms')}
+             style={{ color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none' }}
+           >
+             Terms of Service
+           </a>
+           <a
+             href="?page=privacy"
+             onClick={(e) => openLegalDoc(e, 'privacy')}
+             style={{ color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none' }}
+           >
+             Privacy Policy
+           </a>
+           <a
+             href="?page=refund"
+             onClick={(e) => openLegalDoc(e, 'refund')}
+             style={{ color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none' }}
+           >
+             Refund Policy
+           </a>
+         </div>
+       </footer>
+     </div>
 
-      {/* Global Toast Notifications */}
-      <NotificationContainer />
-    </div>
+     {/* Pro Upgrade & Account Sign-In Modal */}
+     <UpgradeModal />
+
+     {/* Legal Policies Modal (Terms, Privacy, Refund) */}
+     <LegalModal activeDoc={legalDoc} onClose={closeLegalDoc} />
+
+     {/* Global Toast Notifications */}
+     <NotificationContainer />
+   </div>
+
   );
 }
 
