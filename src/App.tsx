@@ -1,3 +1,4 @@
+import { useEffect, useState, type ReactNode } from 'react';
 import { useState, type ReactNode } from 'react';
 import {
   Sparkles,
@@ -660,6 +661,16 @@ function App() {
   const createNewProject = useStudioStore((s) => s.createNewProject);
   const loadProject = useStudioStore((s) => s.loadProject);
   const setUpgradeModalOpen = useAppStore((s) => s.setUpgradeModalOpen);
+
+  useEffect(() => {
+    if (
+      window.location.pathname === '/pricing' ||
+      new URLSearchParams(window.location.search).get('page') === 'pricing'
+    ) {
+      setUpgradeModalOpen(true);
+    }
+  }, [setUpgradeModalOpen]);
+
 
   function handleCreateProject(): void {
     createNewProject();
