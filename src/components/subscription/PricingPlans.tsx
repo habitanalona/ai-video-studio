@@ -1,8 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Check, Cpu, ExternalLink, Sparkles } from 'lucide-react';
 import { PRICING_PLANS } from '../../config/app.config';
 import { useUserStore } from '../../stores/userStore';
 import { Button } from '../common/Button';
+
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Paddle?: any;
+  }
+}
+
+const PADDLE_PRICE_ID = 'pri_01m94srazf34t62ab29a2pfk47';
+const PADDLE_CLIENT_TOKEN = import.meta.env.VITE_PADDLE_CLIENT_TOKEN || '';
 
 export interface PricingPlansProps {
   onSelectFree?: () => void;
@@ -16,25 +26,35 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
   const user = useUserStore((s) => s.user);
   const isAuthenticated = useUserStore((s) => s.isAuthenticated);
 
+  useEffect(() => {
+    if (window.Paddle && PADDLE_CLIENT_TOKEN) {
+      if (PADDLE_CLIENT_TOKEN.startsWith('test_')) {
+        window.Paddle.Environment.set('sandbox');
+      }
+      window.Paddle.Initialize({
+        token: PADDLE_CLIENT_TOKEN,
+      });
+    }
+  }, []);
+
   const handleCheckout = () => {
     if (!isAuthenticated || !user) {
       onRequireSignIn?.();
       return;
     }
 
-    const baseCheckoutUrl = PRICING_PLANS.pro.checkoutUrl;
-    if (!baseCheckoutUrl) {
+    if (!window.Paddle || !PADDLE_CLIENT_TOKEN) {
       alert(
-        'Checkout URL is not configured yet. Set VITE_CHECKOUT_URL in your .env file to your Lemon Squeezy or Paddle product link.'
+        'Paddle is not configured yet. Add VITE_PADDLE_CLIENT_TOKEN in your Cloudflare build variables and redeploy.'
       );
       return;
     }
 
-    // Pass user_id and email as custom checkout parameters so the webhook credits the right account
-    const url = new URL(baseCheckoutUrl);
-    url.searchParams.set('checkout[email]', user.email);
-    url.searchParams.set('checkout[custom][user_id]', user.id);
-    window.open(url.toString(), '_blank', 'noopener,noreferrer');
+    window.Paddle.Checkout.open({
+      items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+      customer: { email: user.email },
+      customData: { user_id: user.id },
+    });
   };
 
   return (
@@ -45,7 +65,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
         gap: '1rem',
       }}
     >
-      {/* Free Offline Tier */}
+      {/* Free Tier */}
       <div
         style={{
           padding: '1.25rem',
@@ -89,7 +109,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
         </ul>
 
         <Button type="button" variant="secondary" onClick={onSelectFree}>
-          Continue Free Offline
+          Continue Free
         </Button>
       </div>
 
@@ -148,7 +168,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({
             rightIcon={<ExternalLink size={15} />}
             onClick={handleCheckout}
           >
-            {isAuthenticated ? 'Subscribe to Pro' : 'Sign In to Subscribe'}
+            {isAuthenticated ? 'Subscribe to Pro ($14.99/mo)' : 'Sign In to Subscribe'}
           </Button>
         )}
       </div>
